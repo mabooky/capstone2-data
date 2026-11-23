@@ -17,10 +17,10 @@ CREATE TABLE IF NOT EXISTS albums_v4 (
     type text NOT NULL CHECK (type IN ('album', 'single', 'ep', 'compilation')),
     artist text NOT NULL CHECK (btrim(artist) <> ''), -- 앨범 아티스트 이름을 ', '로 이은 표시용 문자열
     artist_spotify_ids text[] NOT NULL CHECK (cardinality(artist_spotify_ids) > 0), -- artist와 같은 순서
-    release_date date,
-    cover_url_640 text,
-    cover_url_300 text,
-    cover_url_64 text
+    release_date date NOT NULL,
+    cover_url_640 text NOT NULL,
+    cover_url_300 text NOT NULL,
+    cover_url_64 text NOT NULL
 );
 
 -- 곡. 서비스에서 추천하고 재생하는 단위입니다. valence, arousal은 [-1, 1] 범위로 정규화된 값입니다.

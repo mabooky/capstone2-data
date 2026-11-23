@@ -8,7 +8,7 @@
   테이블 생성과 적재는 하나의 트랜잭션이므로, 실패하면 아무것도 반영되지 않습니다.
 - 이 스크립트가 다루는 테이블은 albums_v4뿐입니다. 다른 테이블은 읽지도, 바꾸지도 않습니다.
 - 앨범 하나에서 albums_v4의 한 행을 만듭니다. 앨범 아티스트의 이름은 ', '로 이어 artist에, ID는 artist_spotify_ids에 담고,
-  발매일은 날짜만 남기며, 커버는 가로 640, 300, 64픽셀 이미지의 URL을 각각 담습니다. 해당 크기의 이미지가 없으면 NULL입니다.
+  발매일은 날짜만 남기며, 커버는 가로 640, 300, 64픽셀 이미지의 URL을 각각 담습니다. 발매일과 세 크기의 커버는 모두 있어야 합니다.
 - 올리기 전에 모든 앨범의 값을 검사하며, 테이블의 제약을 어기는 앨범이 하나라도 있으면 아무것도 올리지 않고 알려 줍니다.
 - 테이블 정의는 이 스크립트(CREATE_TABLE)가 기준입니다. schema.sql은 같은 정의를 보여 주기 위한 파일입니다.
 """
@@ -35,10 +35,10 @@ CREATE TABLE IF NOT EXISTS albums_v4 (
     type text NOT NULL CHECK (type IN ('album', 'single', 'ep', 'compilation')),
     artist text NOT NULL CHECK (btrim(artist) <> ''), -- 앨범 아티스트 이름을 ', '로 이은 표시용 문자열
     artist_spotify_ids text[] NOT NULL CHECK (cardinality(artist_spotify_ids) > 0), -- artist와 같은 순서
-    release_date date,
-    cover_url_640 text,
-    cover_url_300 text,
-    cover_url_64 text
+    release_date date NOT NULL,
+    cover_url_640 text NOT NULL,
+    cover_url_300 text NOT NULL,
+    cover_url_64 text NOT NULL
 )
 """
 COLUMNS = ["spotify_id", "name", "type", "artist", "artist_spotify_ids", "release_date", *COVER_WIDTHS]
@@ -91,7 +91,8 @@ def to_row(album: dict) -> tuple:
 
 def find_problem(row: tuple) -> str | None:
     """테이블의 제약을 어기는 값이 있으면 이유를 돌려줍니다."""
-    spotify_id, name, album_type, artist, artist_ids = row[:5]
+    spotify_id, name, album_type, artist, artist_ids, release_date = row[:6]
+    covers = dict(zip(COVER_WIDTHS, row[6:]))
     if not SPOTIFY_ID_PATTERN.fullmatch(spotify_id):
         return f"앨범 ID 형식이 올바르지 않습니다: {spotify_id!r}"
     if not name.strip():
@@ -100,6 +101,11 @@ def find_problem(row: tuple) -> str | None:
         return f"알 수 없는 앨범 유형입니다: {album_type!r}"
     if not artist.strip() or not artist_ids:
         return "앨범 아티스트가 비어 있습니다."
+    if release_date is None:
+        return "발매일이 없습니다."
+    missing_covers = [column for column, url in covers.items() if not url]
+    if missing_covers:
+        return f"커버가 없습니다: {', '.join(missing_covers)}"
     return None
 
 
