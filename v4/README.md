@@ -121,6 +121,14 @@ python v4/upload_tracks.py          # 미리 보기
 python v4/upload_tracks.py --yes    # 실제로 올리기
 ```
 
+`upload_artists.py`는 `data/artists.jsonl`의 아티스트를 `artists_v4` 테이블에 올립니다. 사용법과 안전장치는 `upload_albums.py`와 같습니다(`--yes`가 없으면 미리 보기).
+인기곡은 곡 ID만 인기 순서대로 `top_track_ids`에 담습니다. 다른 테이블을 참조하지 않으므로 다른 업로드 스크립트와 순서에 상관없이 실행할 수 있습니다.
+
+```bash
+python v4/upload_artists.py          # 미리 보기
+python v4/upload_artists.py --yes    # 실제로 올리기
+```
+
 ## 수집 스크립트의 공통 동작
 
 - 1, 2단계는 결과를 JSONL에 한 줄씩 기록합니다. 이미 기록된 항목은 다시 조회하지 않으므로, 중간에 멈춰도 같은 명령을 다시 실행하면 이어서 진행합니다.
@@ -145,5 +153,5 @@ python v4/upload_tracks.py --yes    # 실제로 올리기
 ## 다른 파일
 
 - `seed-artists.csv`, `collect_seed_artists.py`: 시드 아티스트 목록과 그 목록을 늘리는 스크립트입니다.
-- `db.py`: `.env`를 읽고 DB에 접속하는 공통 모듈입니다. `upload_albums.py`, `upload_tracks.py`가 씁니다.
-- `schema.sql`: DB 테이블(`albums_v4`, `tracks_v4`)의 형식을 보여 주는 파일이며 실행용이 아닙니다. 실제로 테이블을 만드는 문장은 `upload_albums.py`(`albums_v4`)와 `upload_tracks.py`(`tracks_v4`)에 있습니다.
+- `db.py`: `.env`를 읽고 DB에 접속하는 공통 모듈입니다. `upload_albums.py`, `upload_tracks.py`, `upload_artists.py`가 씁니다.
+- `schema.sql`: DB 테이블(`artists_v4`, `albums_v4`, `tracks_v4`)의 형식을 보여 주는 파일이며 실행용이 아닙니다. 실제로 테이블을 만드는 문장은 `upload_artists.py`(`artists_v4`), `upload_albums.py`(`albums_v4`), `upload_tracks.py`(`tracks_v4`)에 있습니다.
