@@ -1,10 +1,10 @@
-"""한국 차트 플레이리스트의 아티스트를 SpotifyScraper로 수집해, seed-artists.csv에 없으면 추가합니다.
+"""한국 차트 플레이리스트의 아티스트를 SpotifyScraper로 수집해, seed_artists.csv에 없으면 추가합니다.
 
     python v4/collect_seed_artists.py [--locale ko] [--limit 개수] [--yes]
 
 - 대상은 CHARTS에 적은 Spotify 공식 플레이리스트(주간 차트, Hot Hits Korea, 바이럴 히트, K-Pop ON! 등)입니다.
   각 플레이리스트의 모든 곡에 참여한 아티스트를 모으며, 같은 아티스트는 한 번만 셉니다.
-- seed-artists.csv의 아티스트 Spotify ID와 비교해 없는 아티스트만 새로 추가할 대상으로 봅니다.
+- seed_artists.csv의 아티스트 Spotify ID와 비교해 없는 아티스트만 새로 추가할 대상으로 봅니다.
 - --limit: 이번 실행에서 추가할 최대 아티스트 수입니다. 차트에서 먼저 발견한 순서대로 선택합니다.
 - --yes를 지정하지 않으면 CSV를 바꾸지 않고 추가할 아티스트를 미리 보여 주기만 합니다.
 - --yes를 지정하면 선택한 아티스트를 CSV의 끝에 `아티스트,아티스트 Spotify ID` 형식으로 덧붙입니다. 기존 행은 건드리지 않습니다.
@@ -23,7 +23,7 @@ from spotify_scraper import AsyncSpotifyClient
 from spotify_scraper.errors import NotFoundError, RateLimitedError
 from tqdm import tqdm
 
-SEED_CSV = Path(__file__).resolve().parent / "seed-artists.csv"
+SEED_CSV = Path(__file__).resolve().parent / "seed_artists.csv"
 CSV_HEADER = ["아티스트", "아티스트 Spotify ID"]
 SPOTIFY_ID_PATTERN = re.compile(r"[0-9A-Za-z]{22}")
 RATE_LIMIT_PAUSE_SEC = 60  # 서버가 대기 시간을 알려 주지 않을 때 쉬는 시간
@@ -46,7 +46,7 @@ class Artist:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="한국 차트의 아티스트를 seed-artists.csv에 추가합니다.")
+    parser = argparse.ArgumentParser(description="한국 차트의 아티스트를 seed_artists.csv에 추가합니다.")
     parser.add_argument("--locale", default="ko", help="표기 언어(BCP-47). 기본값은 ko")
     parser.add_argument("--limit", type=int, help="이번 실행에서 추가할 최대 아티스트 수")
     parser.add_argument("--yes", action="store_true", help="CSV에 실제로 추가합니다. 지정하지 않으면 미리보기만 합니다.")
@@ -129,7 +129,7 @@ def append_to_csv(path: Path, artists: list[Artist]) -> None:
 def main() -> None:
     args = parse_args()
     existing = read_existing_ids(SEED_CSV)
-    print(f"seed-artists.csv: 아티스트 {len(existing):,}명")
+    print(f"seed_artists.csv: 아티스트 {len(existing):,}명")
 
     started = time.monotonic()
     try:

@@ -17,7 +17,7 @@ pip install -r requirements.txt
 
 ## 시드 아티스트 목록
 
-수집 대상은 `seed-artists.csv`(`아티스트,아티스트 Spotify ID`)에 적힌 한국 아티스트이며, 이 파일은 저장소에 포함되어 있습니다. 다음 순서로 만들어졌습니다.
+수집 대상은 `seed_artists.csv`(`아티스트,아티스트 Spotify ID`)에 적힌 한국 아티스트이며, 이 파일은 저장소에 포함되어 있습니다. 다음 순서로 만들어졌습니다.
 
 1. 처음 623행(머리글 포함)은 직접 수집했습니다. (커밋 `288e82f`)
 2. 그 뒤는 `collect_seed_artists.py`로 Spotify 공식 차트 플레이리스트(주간 차트, Hot Hits Korea, 바이럴 히트, K-Pop ON! 등)의 아티스트 중 목록에 없는 아티스트를 찾아 덧붙였습니다. (커밋 `187ea69`, 2026-11-15 실행)
@@ -34,7 +34,7 @@ python v4/collect_seed_artists.py --yes    # CSV 끝에 덧붙이기
 
 | 순서 | 스크립트 | 입력 | 출력 |
 |---|---|---|---|
-| 1 | `fetch_discographies.py` | `seed-artists.csv` | `data/discographies.jsonl` |
+| 1 | `fetch_discographies.py` | `seed_artists.csv` | `data/discographies.jsonl` |
 | 2 | `fetch_albums.py` | `data/discographies.jsonl` | `data/albums.jsonl` |
 | 3 | `flatten_tracks.py` | `data/albums.jsonl` | `data/tracks.csv` |
 | 4 | `fill_using_reccobeats.py` | `data/tracks.csv` | `data/tracks.csv` (ReccoBeats 값을 채움) |
@@ -59,7 +59,7 @@ DB에 올리는 `upload_albums.py`는 이 순서와 별개로, 2단계가 끝난
 
 ### 1. 아티스트별 디스코그래피
 
-`seed-artists.csv`의 아티스트마다 앨범 목록(ID, 이름, 이미지)을 조회합니다. ID가 비었거나 중복된 행은 건너뜁니다.
+`seed_artists.csv`의 아티스트마다 앨범 목록(ID, 이름, 이미지)을 조회합니다. ID가 비었거나 중복된 행은 건너뜁니다.
 한 줄이 아티스트 한 명이며 `{"artist_id", "discography": [...]}` 형식입니다.
 
 ### 2. 앨범 상세
@@ -151,6 +151,6 @@ python v4/upload_artists.py --yes    # 실제로 올리기
 
 ## 다른 파일
 
-- `seed-artists.csv`, `collect_seed_artists.py`: 시드 아티스트 목록과 그 목록을 늘리는 스크립트입니다.
+- `seed_artists.csv`, `collect_seed_artists.py`: 시드 아티스트 목록과 그 목록을 늘리는 스크립트입니다.
 - `db.py`: `.env`를 읽고 DB에 접속하는 공통 모듈입니다. `upload_albums.py`, `upload_tracks.py`, `upload_artists.py`가 씁니다.
 - `schema.sql`: DB 테이블(`artists_v4`, `albums_v4`, `tracks_v4`)의 형식을 보여 주는 파일이며 실행용이 아닙니다. 실제로 테이블을 만드는 문장은 `upload_artists.py`(`artists_v4`), `upload_albums.py`(`albums_v4`), `upload_tracks.py`(`tracks_v4`)에 있습니다.

@@ -2,7 +2,7 @@
 
     python v4/fetch_discographies.py [--concurrency 3] [--limit 개수] [--output 파일]
 
-- seed-artists.csv의 아티스트 Spotify ID마다 get_discography를 호출합니다. ID가 비었거나 중복된 행은 건너뜁니다.
+- seed_artists.csv의 아티스트 Spotify ID마다 get_discography를 호출합니다. ID가 비었거나 중복된 행은 건너뜁니다.
 - 아티스트마다 한 줄을 `{"artist_id": 요청한 ID, "discography": [응답 그대로]}` 형식으로 기록합니다.
   discography는 SpotifyScraper가 돌려준 앨범 참조(id, uri, name, images)의 목록이며, 응답을 가공하지 않습니다.
 - 이미 기록된 아티스트는 다시 조회하지 않습니다. 중단해도 다시 실행하면 이어서 진행합니다.
@@ -22,7 +22,7 @@ from spotify_scraper.errors import RateLimitedError
 from tqdm import tqdm
 
 BASE_DIR = Path(__file__).resolve().parent
-SEED_CSV = BASE_DIR / "seed-artists.csv"
+SEED_CSV = BASE_DIR / "seed_artists.csv"
 DEFAULT_OUTPUT = BASE_DIR / "data" / "discographies.jsonl"
 RATE_LIMIT_PAUSE_SEC = 60  # 서버가 대기 시간을 알려 주지 않을 때 쉬는 시간
 MAX_RATE_LIMIT_RETRIES = 3
@@ -44,13 +44,13 @@ def parse_args() -> argparse.Namespace:
 
 
 def read_seed_ids(path: Path) -> list[str]:
-    """seed-artists.csv의 아티스트 Spotify ID를 파일 순서대로 읽습니다. 첫 줄은 머리글이므로 건너뛰고, 빈 ID와 중복은 제외합니다."""
+    """seed_artists.csv의 아티스트 Spotify ID를 파일 순서대로 읽습니다. 첫 줄은 머리글이므로 건너뛰고, 빈 ID와 중복은 제외합니다."""
     with path.open(encoding="utf-8", newline="") as file:
         rows = list(csv.reader(file))[1:]
     ids = [row[1].strip() if len(row) >= 2 else "" for row in rows]
     filled = [spotify_id for spotify_id in ids if spotify_id]
     unique = list(dict.fromkeys(filled))
-    print(f"seed-artists.csv: {len(rows):,}행, 빈 ID {len(ids) - len(filled):,}행, "
+    print(f"seed_artists.csv: {len(rows):,}행, 빈 ID {len(ids) - len(filled):,}행, "
           f"중복 {len(filled) - len(unique):,}행, 고유 아티스트 {len(unique):,}명")
     return unique
 
